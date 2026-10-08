@@ -439,6 +439,15 @@ extern "C" {
 #define _POSIX_THREAD_PRIORITY_SCHEDULING	1
 #endif
 
+/* mochiOS implements POSIX threads in its user-space runtime. */
+#ifdef __mochios__
+#define _POSIX_THREADS                         200809L
+#define _POSIX_THREAD_ATTR_STACKADDR           200809L
+#define _POSIX_THREAD_ATTR_STACKSIZE           200809L
+#define _POSIX_THREAD_SAFE_FUNCTIONS           200809L
+#define _UNIX98_THREAD_MUTEX_ATTRIBUTES        1
+#endif
+
 
 #ifdef __svr4__
 # define _POSIX_JOB_CONTROL     1
