@@ -445,6 +445,8 @@ extern "C" {
 #define _POSIX_THREAD_ATTR_STACKADDR           200809L
 #define _POSIX_THREAD_ATTR_STACKSIZE           200809L
 #define _POSIX_THREAD_SAFE_FUNCTIONS           200809L
+#define _POSIX_MONOTONIC_CLOCK                 200809L
+#define _POSIX_TIMERS                           200809L
 #define _UNIX98_THREAD_MUTEX_ATTRIBUTES        1
 #endif
 
