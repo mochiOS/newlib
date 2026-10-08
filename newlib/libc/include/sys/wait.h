@@ -9,6 +9,7 @@ extern "C" {
 
 #define WNOHANG 1
 #define WUNTRACED 2
+#define WCONTINUED 8
 
 /* A status looks like:
       <1 byte info> <1 byte code>
@@ -22,6 +23,7 @@ extern "C" {
 #define WIFEXITED(w)	(((w) & 0xff) == 0)
 #define WIFSIGNALED(w)	(((w) & 0x7f) > 0 && (((w) & 0x7f) < 0x7f))
 #define WIFSTOPPED(w)	(((w) & 0xff) == 0x7f)
+#define WIFCONTINUED(w)	((w) == 0xffff)
 #define WEXITSTATUS(w)	(((w) >> 8) & 0xff)
 #define WTERMSIG(w)	((w) & 0x7f)
 #define WSTOPSIG	WEXITSTATUS
