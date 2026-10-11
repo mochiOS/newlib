@@ -199,7 +199,7 @@ int nanosleep (const struct timespec  *rqtp, struct timespec *rmtp);
 #endif
 #endif /* _POSIX_TIMERS */
 
-#if defined(_POSIX_CLOCK_SELECTION)
+#if defined(_POSIX_CLOCK_SELECTION) || defined(__mochios__)
 
 #ifdef __cplusplus
 extern "C" {
@@ -212,7 +212,7 @@ int clock_nanosleep (clockid_t clock_id, int flags,
 }
 #endif
 
-#endif /* _POSIX_CLOCK_SELECTION */
+#endif /* _POSIX_CLOCK_SELECTION || __mochios__ */
 
 #ifdef __cplusplus
 extern "C" {
