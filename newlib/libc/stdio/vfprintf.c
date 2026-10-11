@@ -404,8 +404,9 @@ int
 _VFPRINTF_R (struct _reent *data,
        FILE * fp,
        const char *fmt0,
-       va_list ap)
+       va_list incoming_ap)
 {
+	va_list ap;
 	register char *fmt;	/* format string */
 	register int ch;	/* character from fmt */
 	register int n, m;	/* handy integers (short term usage) */
@@ -594,6 +595,9 @@ _VFPRINTF_R (struct _reent *data,
 	    (u_long)GET_ARG (N, ap, u_int))
 #endif
 
+	/* Keep an actual va_list object: on array-based ABIs an incoming
+	   parameter decays to a pointer and &incoming_ap is not va_list *. */
+	va_copy (ap, incoming_ap);
 #ifndef STRING_ONLY
 	/* Initialize std streams if not dealing with sprintf family.  */
 	CHECK_INIT (data, fp);
@@ -601,12 +605,14 @@ _VFPRINTF_R (struct _reent *data,
 
 	if (ORIENT(fp, -1) != -1) {
 		_newlib_flockfile_exit (fp);
+		va_end (ap);
 		return (EOF);
 	}
 
 	/* sorry, fprintf(read_only_file, "") returns EOF, not 0 */
 	if (cantwrite (data, fp)) {
 		_newlib_flockfile_exit (fp);
+		va_end (ap);
 		return (EOF);
 	}
 
@@ -615,7 +621,9 @@ _VFPRINTF_R (struct _reent *data,
 	if ((fp->_flags & (__SNBF|__SWR|__SRW)) == (__SNBF|__SWR) &&
 	    fp->_file >= 0) {
 		_newlib_flockfile_exit (fp);
-		return (__sbprintf (data, fp, fmt0, ap));
+		ret = __sbprintf (data, fp, fmt0, ap);
+		va_end (ap);
+		return ret;
 	}
 #endif
 #else /* STRING_ONLY */
@@ -626,6 +634,7 @@ _VFPRINTF_R (struct _reent *data,
 		if (!fp->_p)
 		{
 			_REENT_ERRNO(data) = ENOMEM;
+			va_end (ap);
 			return EOF;
 		}
 		fp->_bf._size = 64;
@@ -1535,6 +1544,7 @@ error:
 #ifndef STRING_ONLY
 	_newlib_flockfile_end (fp);
 #endif
+	va_end (ap);
 	return (__sferror (fp) ? EOF : ret);
 	/* NOTREACHED */
 }

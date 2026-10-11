@@ -305,8 +305,9 @@ int
 __SVFWSCANF_R (struct _reent *rptr,
        register FILE *fp,
        wchar_t const *fmt0,
-       va_list ap)
+       va_list incoming_ap)
 {
+  va_list ap;
   register wchar_t *fmt = (wchar_t *) fmt0;
   register wint_t c;            /* character from format, or conversion */
   register size_t width;	/* field width, or 0 */
@@ -514,6 +515,8 @@ __SVFWSCANF_R (struct _reent *rptr,
 #endif /* !_MB_CAPABLE */
 #endif /* FLOATING_POINT */
 
+  /* Keep a va_list object for positional argument helpers on array ABIs. */
+  va_copy (ap, incoming_ap);
   _newlib_flockfile_start (fp);
 
   if (ORIENT (fp, 1) != 1)
@@ -1631,6 +1634,7 @@ all_done:
 #ifdef _WANT_IO_POSIX_EXTENSIONS
   free_m_ptr ();
 #endif
+  va_end (ap);
   return nassigned;
 }
 

@@ -400,8 +400,9 @@ int
 __SVFSCANF_R (struct _reent *rptr,
        register FILE *fp,
        char const *fmt0,
-       va_list ap)
+       va_list incoming_ap)
 {
+  va_list ap;
   register u_char *fmt = (u_char *) fmt0;
   register int c;		/* character from format, or conversion */
   register size_t width;	/* field width, or 0 */
@@ -587,6 +588,9 @@ __SVFSCANF_R (struct _reent *rptr,
 # define GET_ARG(n, ap, type) (va_arg (ap, type))
 #endif
 
+  /* Positional argument helpers need a va_list object, not the decayed
+     parameter pointer used by array-based va_list ABIs. */
+  va_copy (ap, incoming_ap);
   _newlib_flockfile_start (fp);
 
   if (ORIENT (fp, -1) != -1)
@@ -1976,6 +1980,7 @@ all_done:
 #ifdef _WANT_IO_POSIX_EXTENSIONS
   free_m_ptr ();
 #endif
+  va_end (ap);
   return nassigned;
 }
 
