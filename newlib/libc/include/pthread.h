@@ -80,12 +80,12 @@ int	pthread_mutex_lock (pthread_mutex_t *__mutex);
 int	pthread_mutex_trylock (pthread_mutex_t *__mutex);
 int	pthread_mutex_unlock (pthread_mutex_t *__mutex);
 
-#if defined(_POSIX_TIMEOUTS)
+#if defined(_POSIX_TIMEOUTS) || defined(__mochios__)
 
 int	pthread_mutex_timedlock (pthread_mutex_t *__mutex,
 				 const struct timespec *__timeout);
 
-#endif /* _POSIX_TIMEOUTS */
+#endif /* _POSIX_TIMEOUTS || __mochios__ */
 
 #if (__GNU_VISIBLE || __POSIX_VISIBLE >= 202405)
 /* The Issue 8 standard adds pthread_mutex_clocklock() */
