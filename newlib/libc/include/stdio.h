@@ -381,8 +381,8 @@ int	dprintf (int, const char *__restrict, ...)
                _ATTRIBUTE ((__format__ (__printf__, 2, 3)));
 #  endif
 FILE *	fmemopen (void *__restrict, size_t, const char *__restrict);
-/* getdelim - see __getdelim for now */
-/* getline - see __getline for now */
+ssize_t getdelim (char **__restrict, size_t *__restrict, int, FILE *__restrict);
+ssize_t getline (char **__restrict, size_t *__restrict, FILE *__restrict);
 FILE *	open_memstream (char **, size_t *);
 int	vdprintf (int, const char *__restrict, __VALIST)
                _ATTRIBUTE ((__format__ (__printf__, 2, 0)));

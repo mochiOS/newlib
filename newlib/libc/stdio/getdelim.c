@@ -46,88 +46,81 @@ __getdelim (char **bufptr,
        FILE *fp)
 {
   char *buf;
-  char *ptr;
-  size_t newsize, numbytes;
-  int pos;
+  char *replacement;
+  size_t used = 0, newsize;
+  /* newlib ssize_t is the signed counterpart of size_t. Reserve one byte
+     beyond the largest representable result for the terminating NUL. */
+  const size_t max_line_size = (size_t)-1 >> 1;
+  ssize_t result = -1;
   int ch;
-  int cont;
 
-  if (fp == NULL || bufptr == NULL || n == NULL)
+  if (fp == NULL)
     {
       errno = EINVAL;
       return -1;
     }
 
-  buf = *bufptr;
-  if (buf == NULL || *n < MIN_LINE_SIZE) 
+  CHECK_INIT (_REENT, fp);
+  _newlib_flockfile_start (fp);
+
+  if (bufptr == NULL || n == NULL)
     {
-      buf = (char *)realloc (*bufptr, DEFAULT_LINE_SIZE);
-      if (buf == NULL)
+      errno = EINVAL;
+      fp->_flags |= __SERR;
+      goto done;
+    }
+  if (__sfeof (fp) || __sferror (fp))
+    goto done;
+  buf = *bufptr;
+  if (buf == NULL || *n < MIN_LINE_SIZE)
+    {
+      replacement = (char *)realloc (buf, DEFAULT_LINE_SIZE);
+      if (replacement == NULL)
         {
-	  return -1;
+          errno = ENOMEM;
+          fp->_flags |= __SERR;
+          goto done;
         }
+      buf = replacement;
       *bufptr = buf;
       *n = DEFAULT_LINE_SIZE;
     }
+  buf[0] = '\0';
 
-  CHECK_INIT (_REENT, fp);
-
-  _newlib_flockfile_start (fp);
-
-  numbytes = *n;
-  ptr = buf;
-
-  cont = 1;
-
-  while (cont)
+  while ((ch = getc_unlocked (fp)) != EOF)
     {
-      /* fill buffer - leaving room for nul-terminator */
-      while (--numbytes > 0)
+      if (used == max_line_size)
         {
-          if ((ch = getc_unlocked (fp)) == EOF)
-            {
-	      cont = 0;
-              break;
-            }
-	  else 
-            {
-              *ptr++ = ch;
-              if (ch == delim)
-                {
-                  cont = 0;
-                  break;
-                }
-            }
+          errno = EOVERFLOW;
+          fp->_flags |= __SERR;
+          goto done;
         }
-
-      if (cont)
+      if (used + 1 >= *n)
         {
-          /* Buffer is too small so reallocate a larger buffer.  */
-          pos = ptr - buf;
-          newsize = (*n << 1);
-          buf = realloc (buf, newsize);
-          if (buf == NULL)
+          newsize = *n > (max_line_size + 1) / 2
+              ? max_line_size + 1 : *n * 2;
+          if (newsize < used + 2)
+            newsize = used + 2;
+          replacement = (char *)realloc (buf, newsize);
+          if (replacement == NULL)
             {
-              cont = 0;
-              break;
+              errno = ENOMEM;
+              fp->_flags |= __SERR;
+              goto done;
             }
-
-          /* After reallocating, continue in new buffer */          
+          buf = replacement;
           *bufptr = buf;
           *n = newsize;
-          ptr = buf + pos;
-          numbytes = newsize - pos;
         }
+      buf[used++] = (char)ch;
+      buf[used] = '\0';
+      if (ch == delim)
+        break;
     }
-
+  if (used != 0 && !__sferror (fp))
+    result = (ssize_t)used;
+done:
   _newlib_flockfile_end (fp);
-
-  /* if no input data, return failure */
-  if (ptr == buf)
-    return -1;
-
-  /* otherwise, nul-terminate and return number of bytes read */
-  *ptr = '\0';
-  return (ssize_t)(ptr - buf);
+  return result;
 }
 
