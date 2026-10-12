@@ -72,11 +72,24 @@
 #elif defined(_STDIO_WITH_THREAD_CANCELLATION_SUPPORT)
 #include <pthread.h>
 
+/* mochiOS interrupts blocking I/O while deferring thread exit until libc has
+   released every nested stream/list critical section and its temporary state. */
+#ifdef __mochios__
+extern void __mochios_stdio_cancel_enter (int);
+extern void __mochios_stdio_cancel_leave (void);
+# define _newlib_stdio_cancel_enter(state) __mochios_stdio_cancel_enter (state)
+# define _newlib_stdio_cancel_leave() __mochios_stdio_cancel_leave ()
+#else
+# define _newlib_stdio_cancel_enter(state) ((void) 0)
+# define _newlib_stdio_cancel_leave() ((void) 0)
+#endif
+
 /* Start a stream oriented critical section: */
 # define _newlib_flockfile_start(_fp) \
 	{ \
 	  int __oldfpcancel; \
 	  pthread_setcancelstate (PTHREAD_CANCEL_DISABLE, &__oldfpcancel); \
+	  _newlib_stdio_cancel_enter (__oldfpcancel); \
 	  if (!(_fp->_flags2 & __SNLK)) \
 	    _flockfile (_fp)
 
@@ -84,13 +97,15 @@
 # define _newlib_flockfile_exit(_fp) \
 	  if (!(_fp->_flags2 & __SNLK)) \
 	    _funlockfile (_fp); \
-	  pthread_setcancelstate (__oldfpcancel, &__oldfpcancel);
+	  pthread_setcancelstate (__oldfpcancel, &__oldfpcancel); \
+	  _newlib_stdio_cancel_leave ();
 
 /* End a stream oriented critical section: */
 # define _newlib_flockfile_end(_fp) \
 	  if (!(_fp->_flags2 & __SNLK)) \
 	    _funlockfile (_fp); \
 	  pthread_setcancelstate (__oldfpcancel, &__oldfpcancel); \
+	  _newlib_stdio_cancel_leave (); \
 	}
 
 /* Start a stream list oriented critical section: */
@@ -98,17 +113,20 @@
 	{ \
 	  int __oldsfpcancel; \
 	  pthread_setcancelstate (PTHREAD_CANCEL_DISABLE, &__oldsfpcancel); \
+	  _newlib_stdio_cancel_enter (__oldsfpcancel); \
 	  __sfp_lock_acquire ()
 
 /* Exit from a stream list oriented critical section prematurely: */
 # define _newlib_sfp_lock_exit() \
 	  __sfp_lock_release (); \
-	  pthread_setcancelstate (__oldsfpcancel, &__oldsfpcancel);
+	  pthread_setcancelstate (__oldsfpcancel, &__oldsfpcancel); \
+	  _newlib_stdio_cancel_leave ();
 
 /* End a stream list oriented critical section: */
 # define _newlib_sfp_lock_end() \
 	  __sfp_lock_release (); \
 	  pthread_setcancelstate (__oldsfpcancel, &__oldsfpcancel); \
+	  _newlib_stdio_cancel_leave (); \
 	}
 
 #else /* !__SINGLE_THREAD__ && !__IMPL_UNLOCKED__ && !_STDIO_WITH_THREAD_CANCELLATION_SUPPORT */
