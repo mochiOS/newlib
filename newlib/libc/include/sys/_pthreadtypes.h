@@ -76,7 +76,7 @@ typedef struct {
 
 #endif /* !defined(__XMK__) */
 
-#if defined(_POSIX_THREAD_PROCESS_SHARED)
+#if defined(_POSIX_THREAD_PROCESS_SHARED) || defined(__mochios__)
 /* NOTE: P1003.1c/D10, p. 81 defines following values for process_shared.  */
 
 #define PTHREAD_PROCESS_PRIVATE 0 /* visible within only the creating process */
@@ -143,7 +143,23 @@ typedef struct {
 
 #endif /* !defined(_UNIX98_THREAD_MUTEX_ATTRIBUTES) */
 
-#if defined(__XMK__)
+#if defined(__mochios__)
+/* State belongs to the mutex, not a process-local resource table. */
+typedef struct {
+  __uint32_t state;
+  int type;
+  __uint64_t owner;
+  __uint32_t depth;
+  __uint32_t initialized;
+  __uint32_t waiters;
+  __uint32_t reserved;
+} pthread_mutex_t;
+typedef struct {
+  int is_initialized;
+  int type;
+  int process_shared;
+} pthread_mutexattr_t;
+#elif defined(__XMK__)
 typedef unsigned int pthread_mutex_t;    /* identify a mutex */
 
 typedef struct {
@@ -169,7 +185,11 @@ typedef struct {
 } pthread_mutexattr_t;
 #endif /* !defined(__XMK__) */
 
+#ifdef __mochios__
+#define _PTHREAD_MUTEX_INITIALIZER { 0, 0, 0, 0, 1, 0, 0 }
+#else
 #define _PTHREAD_MUTEX_INITIALIZER ((pthread_mutex_t) 0xFFFFFFFF)
+#endif
 
 /* Condition Variables */
 
