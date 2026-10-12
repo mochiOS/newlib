@@ -193,8 +193,22 @@ typedef struct {
 
 /* Condition Variables */
 
+#ifdef __mochios__
+typedef struct {
+  __uint64_t generation;
+  __uint32_t gate;
+  __uint32_t waiters;
+  __uint32_t initialized;
+  int clock;
+} pthread_cond_t;
+#define _PTHREAD_COND_INITIALIZER { 0, 0, 0, 1, 1 }
+typedef struct {
+  int is_initialized;
+  int clock;
+  int process_shared;
+} pthread_condattr_t;
+#else
 typedef __uint32_t pthread_cond_t;       /* identify a condition variable */
-
 #define _PTHREAD_COND_INITIALIZER ((pthread_cond_t) 0xFFFFFFFF)
 
 typedef struct {
@@ -204,6 +218,7 @@ typedef struct {
   int      process_shared;    /* allow this to be shared amongst processes */
 #endif
 } pthread_condattr_t;         /* a condition attribute object */
+#endif
 
 /* Keys */
 
