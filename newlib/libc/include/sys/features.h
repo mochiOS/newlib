@@ -445,6 +445,7 @@ extern "C" {
 #define _POSIX_THREAD_ATTR_STACKADDR           200809L
 #define _POSIX_READER_WRITER_LOCKS              200809L
 #define _POSIX_BARRIERS                         200809L
+#define _POSIX_SPIN_LOCKS                       200809L
 #define _POSIX_THREAD_ATTR_STACKSIZE           200809L
 #define _POSIX_THREAD_SAFE_FUNCTIONS           200809L
 #define _POSIX_MONOTONIC_CLOCK                 200809L
