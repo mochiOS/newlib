@@ -259,7 +259,7 @@ typedef __uint32_t pthread_rwlock_t;         /* POSIX RWLock Object */
 
 typedef struct {
   int   is_initialized;       /* is this structure initialized? */
-#if defined(_POSIX_THREAD_PROCESS_SHARED)
+#if defined(_POSIX_THREAD_PROCESS_SHARED) || defined(__mochios__)
   int   process_shared;       /* allow this to be shared amongst processes */
 #endif
 } pthread_rwlockattr_t;
