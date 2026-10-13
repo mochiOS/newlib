@@ -308,7 +308,13 @@ extern "C" {
 
 #define POINTER_UINT unsigned _POINTER_INT
 #define SEPARATE_OBJECTS
+#ifdef __mochios__
+/* Large allocations use the userspace POSIX mmap frontend. Keep the small
+   sbrk arena bounded instead of making every process reserve a larger heap. */
+#define HAVE_MMAP 1
+#else
 #define HAVE_MMAP 0
+#endif
 #define MORECORE(size) _sbrk_r(reent_ptr, (size))
 #define MORECORE_CLEARS 0
 #define MALLOC_LOCK __malloc_lock(reent_ptr)
