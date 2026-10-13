@@ -235,10 +235,20 @@ typedef struct {
 /* POSIX Barrier Types */
 
 #if defined(_POSIX_BARRIERS)
+#ifdef __mochios__
+typedef struct {
+  __uint32_t __count;
+  __uint32_t __initialized;
+  __uint64_t __entered;
+  __uint64_t __completed;
+  __uint64_t __departed;
+} pthread_barrier_t;
+#else
 typedef __uint32_t pthread_barrier_t;        /* POSIX Barrier Object */
+#endif
 typedef struct {
   int   is_initialized;  /* is this structure initialized? */
-#if defined(_POSIX_THREAD_PROCESS_SHARED)
+#if defined(_POSIX_THREAD_PROCESS_SHARED) || defined(__mochios__)
   int   process_shared;       /* allow this to be shared amongst processes */
 #endif
 } pthread_barrierattr_t;
