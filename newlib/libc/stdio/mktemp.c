@@ -209,7 +209,9 @@ _gettemp (struct _reent *ptr,
 #if !defined _ELIX_LEVEL || _ELIX_LEVEL >= 4
       if (domkdir)
 	{
-#ifdef HAVE_MKDIR
+/* The mochiOS runtime supplies _mkdir even when a cross configure probe
+ * cannot link it before the runtime archive has been built. */
+#if defined(HAVE_MKDIR) || defined(__mochios__)
 	  if (_mkdir_r (ptr, path, 0700) == 0)
 	    return 1;
 	  if (_REENT_ERRNO(ptr) != EEXIST)
