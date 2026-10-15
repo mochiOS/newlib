@@ -249,7 +249,7 @@ extern "C" {
 
 /* Manifest Constants, P1003.4b/D8, p. 55 */
 
-#if defined(_POSIX_CPUTIME)
+#if defined(_POSIX_CPUTIME) || defined(__mochios__)
 
 /* When used in a clock or timer function call, this is interpreted as
    the identifier of the CPU_time clock associated with the PROCESS
@@ -259,7 +259,7 @@ extern "C" {
 
 #endif
 
-#if defined(_POSIX_THREAD_CPUTIME)
+#if defined(_POSIX_THREAD_CPUTIME) || defined(__mochios__)
 
 /*  When used in a clock or timer function call, this is interpreted as
     the identifier of the CPU_time clock associated with the THREAD
