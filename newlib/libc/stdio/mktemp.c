@@ -157,15 +157,16 @@ _gettemp (struct _reent *ptr,
   pid = _getpid_r (ptr);
   for (trv = path; *trv; ++trv)		/* extra X's get set to 0's */
     continue;
-  if (trv - path < suffixlen)
+  if ((size_t) (trv - path) < suffixlen)
     {
       _REENT_ERRNO(ptr) = EINVAL;
       return 0;
     }
   trv -= suffixlen;
   end = trv;
-  while (path < trv && *--trv == 'X')
+  while (path < trv && trv[-1] == 'X')
     {
+      --trv;
       *trv = (pid % 10) + '0';
       pid /= 10;
     }
@@ -180,7 +181,7 @@ _gettemp (struct _reent *ptr,
    * doesn't exist this runs for a *very* long time.
    */
 
-  for (start = trv + 1;; --trv)
+  for (start = trv;; --trv)
     {
       if (trv <= path)
 	break;
