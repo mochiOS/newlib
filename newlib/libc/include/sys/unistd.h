@@ -551,7 +551,13 @@ int	unlinkat (int, const char *, int);
  *  confstr values per IEEE Std 1003.1, 2004 Edition
  */
 
-/* Only defined on Cygwin and RTEMS for now. */
+/* mochiOS supplies the default executable path without claiming the optional
+   programming-environment configurations below. */
+#if defined (__mochios__)
+#define _CS_PATH                               0
+#endif
+
+/* Additional programming-environment selectors on Cygwin and RTEMS. */
 #if defined (__CYGWIN__) || defined(__rtems__)
 #define _CS_PATH                               0
 #define _CS_POSIX_V7_ILP32_OFF32_CFLAGS        1
