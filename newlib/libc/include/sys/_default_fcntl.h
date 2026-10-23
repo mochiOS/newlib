@@ -195,7 +195,11 @@ struct flock {
 	short	l_whence;	/* flag to choose starting offset */
 	long	l_start;	/* relative offset, in bytes */
 	long	l_len;		/* length, in bytes; 0 means lock to EOF */
+#ifdef __mochios__
+	int	l_pid;		/* mochiOS pid_t; returned with F_GETLK */
+#else
 	short	l_pid;		/* returned with F_GETLK */
+#endif
 	short	l_xxx;		/* reserved for future use */
 };
 #endif /* __CYGWIN__ */
