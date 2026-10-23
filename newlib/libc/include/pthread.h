@@ -140,9 +140,10 @@ int pthread_cond_clockwait(pthread_cond_t *__restrict,
 				   const struct timespec *__restrict);
 #endif /* __GNU_VISIBLE || __POSIX_VISIBLE >= 202405 */
  
-#if defined(_POSIX_THREAD_PRIORITY_SCHEDULING)
+#if defined(_POSIX_THREAD_PRIORITY_SCHEDULING) || defined(__mochios__)
 
 /* Thread Creation Scheduling Attributes, P1003.1c/Draft 10, p. 120 */
+/* mochiOS exposes normal-class attributes without advertising FIFO/RR support. */
 
 int	pthread_attr_setscope (pthread_attr_t *__attr, int __contentionscope);
 int	pthread_attr_getscope (const pthread_attr_t *__attr,
@@ -155,7 +156,7 @@ int	pthread_attr_setschedpolicy (pthread_attr_t *__attr, int __policy);
 int	pthread_attr_getschedpolicy (const pthread_attr_t *__attr,
 				     int *__policy);
 
-#endif /* defined(_POSIX_THREAD_PRIORITY_SCHEDULING) */
+#endif /* _POSIX_THREAD_PRIORITY_SCHEDULING || __mochios__ */
 
 int	pthread_attr_setschedparam (pthread_attr_t *__attr,
 				    const struct sched_param *__param);
