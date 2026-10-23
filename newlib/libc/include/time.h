@@ -299,13 +299,13 @@ extern "C" {
 
 #endif
 
-#if defined(_POSIX_CPUTIME)
+#if defined(_POSIX_CPUTIME) || defined(__mochios__)
 
 /* Accessing a Process CPU-time CLock, P1003.4b/D8, p. 55 */
 
 int clock_getcpuclockid (pid_t pid, clockid_t *clock_id);
 
-#endif /* _POSIX_CPUTIME */
+#endif /* _POSIX_CPUTIME || __mochios__ */
 
 #if defined(_POSIX_CPUTIME) || defined(_POSIX_THREAD_CPUTIME)
 
