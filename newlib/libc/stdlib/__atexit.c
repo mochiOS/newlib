@@ -39,7 +39,7 @@
 #include "atexit.h"
 
 /* Make this a weak reference to avoid pulling in malloc.  */
-#ifndef MALLOC_PROVIDED
+#if !defined (MALLOC_PROVIDED) && !defined (__mochios__)
 void * malloc(size_t) _ATTRIBUTE((__weak__));
 #endif
 
@@ -84,7 +84,11 @@ __register_exitproc (int type,
     }
   if (p->_ind >= _ATEXIT_SIZE)
     {
-#if !defined (_ATEXIT_DYNAMIC_ALLOC) || !defined (MALLOC_PROVIDED)
+      /* mochiOS uses newlib's allocator rather than an external
+         MALLOC_PROVIDED implementation.  It is still available for
+         dynamically sized registries. */
+#if !defined (_ATEXIT_DYNAMIC_ALLOC) || \
+    (!defined (MALLOC_PROVIDED) && !defined (__mochios__))
 #ifndef __SINGLE_THREAD__
       __lock_release_recursive(__atexit_recursive_mutex);
 #endif
@@ -141,10 +145,10 @@ __register_exitproc (int type,
       args = &p->_on_exit_args;
 #endif
       args->_fnargs[p->_ind] = arg;
-      args->_fntypes |= (1 << p->_ind);
+      args->_fntypes |= ((__ULong) 1 << p->_ind);
       args->_dso_handle[p->_ind] = d;
       if (type == __et_cxa)
-	args->_is_cxa |= (1 << p->_ind);
+	args->_is_cxa |= ((__ULong) 1 << p->_ind);
     }
   p->_fns[p->_ind++] = fn;
 #ifndef __SINGLE_THREAD__
