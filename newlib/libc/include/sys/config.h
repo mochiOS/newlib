@@ -14,6 +14,8 @@
 
 #ifdef __mochios__
 #define __DYNAMIC_REENT__
+#define _READ_WRITE_RETURN_TYPE _ssize_t
+#define _READ_WRITE_BUFSIZE_TYPE __size_t
 #endif
 
 #ifdef __nvptx__

@@ -163,7 +163,7 @@ int	pthread_attr_setschedparam (pthread_attr_t *__attr,
 int	pthread_attr_getschedparam (const pthread_attr_t *__attr,
 				    struct sched_param *__param);
 
-#if defined(_POSIX_THREAD_PRIORITY_SCHEDULING)
+#if defined(_POSIX_THREAD_PRIORITY_SCHEDULING) || defined(__mochios__)
 
 /* Dynamic Thread Scheduling Parameters Access, P1003.1c/Draft 10, p. 124 */
 
@@ -171,6 +171,9 @@ int	pthread_getschedparam (pthread_t __pthread, int *__policy,
 			       struct sched_param *__param);
 int	pthread_setschedparam (pthread_t __pthread, int __policy,
 			       const struct sched_param *__param);
+
+#endif /* _POSIX_THREAD_PRIORITY_SCHEDULING || __mochios__ */
+#if defined(_POSIX_THREAD_PRIORITY_SCHEDULING)
 
 /* Set Scheduling Priority of a Thread */
 int	pthread_setschedprio (pthread_t thread, int prio);
@@ -249,6 +252,11 @@ int	pthread_getaffinity_np (const pthread_t __id, size_t __cpusetsize,
 
 int	pthread_getattr_np (pthread_t __id, pthread_attr_t *__attr);
 #endif /* defined(__rtems__) */
+#if defined(__mochios__)
+/* Observed usable stack bounds; main-thread query requires the matching kernel.
+   The returned attribute must be released with pthread_attr_destroy(). */
+int	pthread_getattr_np (pthread_t __id, pthread_attr_t *__attr);
+#endif /* defined(__mochios__) */
 #endif /* __GNU_VISIBLE */
 
 /* Thread Creation, P1003.1c/Draft 10, p. 144 */
